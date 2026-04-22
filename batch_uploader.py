@@ -80,7 +80,12 @@ class BatchUploader:
         for root, dirs, files in os.walk(folder_path):
             # 计算相册名称（相对路径）
             rel_path = os.path.relpath(root, folder_path)
-            album_name = rel_path if rel_path != '.' else 'root'
+            
+            # 如果是根目录，使用文件夹名称而不是 'root'
+            if rel_path == '.':
+                album_name = os.path.basename(os.path.abspath(folder_path))
+            else:
+                album_name = rel_path
             
             # 过滤图片文件
             image_files = []
@@ -223,8 +228,8 @@ class BatchUploader:
                 result = future.result()
                 results.append(result)
                 
-                # 短暂延迟，避免 API 限流
-                time.sleep(0.3)
+                # 延迟 1 秒，避免 API 限流
+                time.sleep(1.0)
         
         return results
     
@@ -331,11 +336,8 @@ class BatchUploader:
             size: 文件大小（字节）
         """
         try:
-            # 使用上下文管理器确保数据库连接正确管理
-            with AlbumManager(db_path=self.db_path) as manager:
-                # 初始化数据库（如果尚未初始化）
-                manager.initialize_database()
-                
+            # 使用 from_env() 方法初始化 AlbumManager
+            with AlbumManager.from_env() as manager:
                 # 添加图片记录
                 success = manager.add_image(
                     album_name=album_name,
