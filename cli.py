@@ -401,13 +401,22 @@ def cmd_generate_html(args):
             
             success = generator.generate_album_page(
                 output_path=args.output,
-                album_name=args.album
+                album_name=args.album,
+                enable_gallery_viewer=args.enhanced  # 使用 --enhanced 参数
             )
             
             if success:
                 album_info = f"相册 '{args.album}'" if args.album else "所有相册"
-                print(f"{Fore.GREEN}✅ {album_info} 的 HTML 页面已成功生成")
+                mode_info = "增强版" if args.enhanced else "标准版"
+                print(f"{Fore.GREEN}✅ {album_info} 的 {mode_info} HTML 页面已成功生成")
                 print(f"{Fore.CYAN}📄 输出文件: {args.output}")
+                if args.enhanced:
+                    print(f"{Fore.YELLOW}✨ 增强功能已启用:")
+                    print(f"   - 相册树形导航")
+                    print(f"   - 多选和批量操作")
+                    print(f"   - 批量下载")
+                    print(f"   - IndexedDB 缓存")
+                    print(f"   - 虚拟滚动")
                 return 0
             else:
                 print(f"{Fore.RED}❌ HTML 生成失败")
@@ -462,8 +471,8 @@ def main():
     batch_parser.add_argument(
         '--concurrent',
         type=int,
-        default=3,
-        help='并发上传数（默认 3）'
+        default=1,
+        help='并发上传数（默认 1，避免速率限制）'
     )
     batch_parser.add_argument(
         '--no-skip',
@@ -618,6 +627,11 @@ def main():
     generate_html_parser.add_argument(
         '--album',
         help='指定相册名称（不指定则生成所有相册）'
+    )
+    generate_html_parser.add_argument(
+        '--enhanced',
+        action='store_true',
+        help='启用增强功能（相册树、多选、批量下载、虚拟滚动）'
     )
     generate_html_parser.add_argument(
         '--db-path',
