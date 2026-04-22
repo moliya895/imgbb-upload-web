@@ -20,9 +20,9 @@ def main():
     logger = logging.getLogger(__name__)
     
     try:
-        # 使用上下文管理器初始化相册管理器
+        # 使用上下文管理器初始化相册管理器（从环境变量读取配置）
         logger.info("初始化相册管理器...")
-        with AlbumManager() as album_manager:
+        with AlbumManager.from_env() as album_manager:
             # 初始化 HTML 生成器
             logger.info("初始化 HTML 生成器...")
             html_generator = HTMLGenerator(album_manager)
