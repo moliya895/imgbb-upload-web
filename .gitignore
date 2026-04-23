@@ -60,3 +60,13 @@ test_gallery.html
 *.bak
 *.backup
 *.original.md
+
+# Photos directory (uploaded images)
+photos/
+
+# Image files
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
