@@ -189,15 +189,17 @@ class BatchUploader:
         if output_html:
             self._generate_html(results, albums, output_html)
         
-        # 如果启用了数据库，自动生成 HTML 相册
+        # 如果启用了数据库，自动生成增强版 HTML 相册
         if self.enable_db and not output_html:
             try:
                 from html_generator import HTMLGenerator
                 with AlbumManager.from_env() as manager:
                     generator = HTMLGenerator(manager)
                     auto_html_path = "albums.html"
-                    if generator.generate_album_page(auto_html_path):
-                        print(f"\n📄 HTML 相册已自动生成: {auto_html_path}")
+                    # 默认生成增强版 HTML（带侧边栏、多选、批量操作等功能）
+                    if generator.generate_album_page(auto_html_path, enable_gallery_viewer=True):
+                        print(f"\n📄 增强版 HTML 相册已自动生成: {auto_html_path}")
+                        print(f"✨ 包含功能: 相册树、多选、批量下载、虚拟滚动")
             except Exception as e:
                 self.logger.warning(f"自动生成 HTML 失败: {e}")
         
