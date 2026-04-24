@@ -42,6 +42,7 @@ env/
 
 # Logs
 *.log
+logs/
 
 # OS
 .DS_Store
@@ -70,3 +71,6 @@ photos/
 *.png
 *.gif
 *.webp
+
+# FastAPI / Uvicorn
+.upload_state.json

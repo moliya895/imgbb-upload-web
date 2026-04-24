@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # FastAPI 应用
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: imgbb-gallery-app
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=mysql+pymysql://imgbb_user:${MYSQL_PASSWORD:-imgbb_password}@db:3306/imgbb_gallery?charset=utf8mb4
+      - IMGBB_API_KEY=${IMGBB_API_KEY}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8000}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - imgbb-network
+    restart: unless-stopped
+
+  # MySQL 数据库
+  db:
+    image: mysql:8.0
+    container_name: imgbb-gallery-db
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-root_password}
+      - MYSQL_DATABASE=imgbb_gallery
+      - MYSQL_USER=imgbb_user
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-imgbb_password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - imgbb-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_password}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+    driver: local
+
+networks:
+  imgbb-network:
+    driver: bridge

@@ -1,8 +1,18 @@
 # ImgBB 图片上传器 & 相册管理系统
 
-一个功能强大的 ImgBB 图片批量上传工具，支持相册管理、HTML 相册生成、多数据库后端等功能。
+一个功能强大的 ImgBB 图片批量上传工具，支持相册管理、HTML 相册生成、FastAPI Web 应用、多数据库后端等功能。
 
 ## ✨ 主要特性
+
+### 🌐 FastAPI Web 应用 ⭐ 新功能
+- 🚀 动态 Web 服务，实时从数据库读取数据
+- 📡 RESTful API 接口，支持前后端分离
+- 🎨 响应式前端界面，支持移动端
+- 📤 在线图片上传功能
+- 🔍 实时搜索和筛选
+- 📊 统计信息仪表板
+- 🐳 Docker 容器化部署
+- 📚 自动生成 API 文档（Swagger/ReDoc）
 
 ### 📤 批量上传
 - 🚀 并发上传，提高效率
@@ -107,6 +117,60 @@ python init_db.py
 ```
 
 ## 🚀 快速开始
+
+### 方式 1：使用 FastAPI Web 应用（推荐）⭐
+
+#### 1. 安装依赖
+
+```bash
+pip install -r requirements.txt
+```
+
+#### 2. 配置环境变量
+
+复制 `.env.example` 为 `.env` 并配置：
+
+```bash
+cp .env.example .env
+```
+
+编辑 `.env` 文件：
+
+```env
+# ImgBB API 密钥（必需）
+IMGBB_API_KEY=your_api_key_here
+
+# MySQL 数据库配置
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=imgbb_albums
+DB_USER=root
+DB_PASSWORD=your_password
+```
+
+#### 3. 初始化数据库
+
+```bash
+python init_db.py
+```
+
+#### 4. 启动 Web 应用
+
+```bash
+# 开发模式
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# 或使用 Docker Compose（推荐）
+docker-compose up -d
+```
+
+#### 5. 访问应用
+
+- **Web 界面**: http://localhost:8000/static/index.html
+- **API 文档**: http://localhost:8000/docs
+- **ReDoc 文档**: http://localhost:8000/redoc
+
+### 方式 2：使用命令行工具
 
 ### 上传单张图片
 
@@ -460,6 +524,77 @@ with AlbumManager.from_env() as manager:
 
 ## 📚 文档
 
+### 快速入门
+- [QUICK_START.md](docs/guides/QUICK_START.md) - 快速开始指南
+- [CLI_GUIDE.md](docs/guides/CLI_GUIDE.md) - 命令行工具使用指南
+- [FASTAPI_README.md](docs/guides/FASTAPI_README.md) - FastAPI Web 应用说明 ⭐
+
+### 数据库
+- [SQLALCHEMY_GUIDE.md](docs/guides/SQLALCHEMY_GUIDE.md) - SQLAlchemy 数据库使用指南
+
+### 部署
+- [DEPLOYMENT.md](docs/DEPLOYMENT.md) - 部署指南（Docker、Nginx、HTTPS）
+
+### 测试
+- [INTEGRATION_TEST_REPORT.md](docs/testing/INTEGRATION_TEST_REPORT.md) - 集成测试报告
+
+### 完整文档索引
+- [docs/INDEX.md](docs/INDEX.md) - 所有文档的索引
+
+## 🌐 FastAPI Web 应用
+
+### API 端点
+
+#### 相册管理
+- `GET /api/albums` - 获取相册列表
+- `GET /api/albums/{album_id}` - 获取相册详情
+- `POST /api/albums` - 创建相册
+- `DELETE /api/albums/{album_id}` - 删除相册
+
+#### 图片管理
+- `GET /api/images` - 获取图片列表
+- `DELETE /api/images/{image_id}` - 删除图片
+
+#### 图片上传
+- `POST /api/upload` - 上传单张图片
+- `POST /api/upload/batch` - 批量上传图片
+
+#### 统计信息
+- `GET /api/stats` - 获取统计信息
+
+#### 健康检查
+- `GET /health` - 健康检查
+
+### 前端功能
+
+- ✅ 相册列表展示
+- ✅ 图片网格展示（懒加载）
+- ✅ 实时搜索和筛选
+- ✅ 图片上传（拖拽上传）
+- ✅ 相册创建/删除
+- ✅ 图片删除
+- ✅ 图片预览模态框（缩放、拖拽、键盘导航）
+- ✅ 统计信息仪表板
+- ✅ 响应式设计（移动端友好）
+
+### Docker 部署
+
+```bash
+# 启动所有服务（FastAPI + MySQL）
+docker-compose up -d
+
+# 查看日志
+docker-compose logs -f
+
+# 停止服务
+docker-compose down
+
+# 生产环境部署
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+## 📚 文档
+
 - **快速入门**：[QUICK_START.md](QUICK_START.md)
 - **增强版相册整合**：[GALLERY_INTEGRATION.md](GALLERY_INTEGRATION.md) ⭐ 新增
 - **SQLAlchemy 指南**：[SQLALCHEMY_GUIDE.md](SQLALCHEMY_GUIDE.md)
@@ -473,6 +608,42 @@ with AlbumManager.from_env() as manager:
 
 ```
 imgbb-uploader-python/
+├── app/                           # FastAPI 应用 ⭐ 新增
+│   ├── main.py                    # 应用主入口
+│   ├── database.py                # 数据库配置
+│   ├── models.py                  # SQLAlchemy 模型
+│   ├── schemas.py                 # Pydantic 模型
+│   ├── routers/                   # API 路由
+│   │   ├── albums.py              # 相册路由
+│   │   ├── images.py              # 图片路由
+│   │   ├── upload.py              # 上传路由
+│   │   ├── stats.py               # 统计路由
+│   │   └── health.py              # 健康检查
+│   ├── services/                  # 业务逻辑层
+│   │   ├── album_service.py       # 相册服务
+│   │   ├── image_service.py       # 图片服务
+│   │   ├── upload_service.py      # 上传服务
+│   │   └── stats_service.py       # 统计服务
+│   └── utils/                     # 工具函数
+│       └── imgbb_client.py        # ImgBB API 客户端
+├── static/                        # 静态文件 ⭐ 新增
+│   ├── index.html                 # 前端主页面
+│   ├── css/                       # 样式文件
+│   │   └── style.css
+│   └── js/                        # JavaScript 文件
+│       ├── api-client.js          # API 客户端
+│       ├── album-manager.js       # 相册管理
+│       ├── image-manager.js       # 图片管理
+│       └── upload-manager.js      # 上传管理
+├── docs/                          # 文档目录 ⭐ 新增
+│   ├── INDEX.md                   # 文档索引
+│   ├── DEPLOYMENT.md              # 部署指南
+│   ├── guides/                    # 使用指南
+│   ├── features/                  # 功能说明
+│   ├── fixes/                     # 修复说明
+│   ├── policies/                  # 策略文档
+│   ├── cleanup/                   # 清理文档
+│   └── testing/                   # 测试文档
 ├── models.py                      # SQLAlchemy 数据模型
 ├── album_manager_sqlalchemy.py    # 数据库管理器（SQLAlchemy）
 ├── batch_uploader.py              # 批量上传器
@@ -485,6 +656,8 @@ imgbb-uploader-python/
 ├── generate_enhanced_gallery.py   # 增强版相册生成脚本 ⭐ 新增
 ├── test_sqlalchemy.py             # 测试脚本
 ├── migrate_to_sqlalchemy.py       # 数据迁移脚本
+├── Dockerfile                     # Docker 镜像配置 ⭐ 新增
+├── docker-compose.yml             # Docker Compose 配置 ⭐ 新增
 ├── .env                           # 环境变量配置
 ├── requirements.txt               # Python 依赖
 └── README.md                      # 本文件
@@ -492,14 +665,33 @@ imgbb-uploader-python/
 
 ## 🛠️ 技术栈
 
+### 后端
 - **Python 3.7+**
+- **FastAPI** - 现代 Web 框架 ⭐
 - **SQLAlchemy 2.0+** - ORM 框架
-- **Requests** - HTTP 请求
+- **PyMySQL** - MySQL 驱动
+- **Uvicorn** - ASGI 服务器 ⭐
+- **Requests / httpx** - HTTP 请求
 - **python-dotenv** - 环境变量管理
+- **Pydantic** - 数据验证 ⭐
+
+### 前端
+- **原生 JavaScript (ES6+)** ⭐
+- **Fetch API** - HTTP 请求 ⭐
+- **CSS Grid / Flexbox** - 响应式布局 ⭐
+
+### 数据库
+- **MySQL 8.0** - 生产环境推荐 ⭐
+- **SQLite** - 开发环境
+
+### 部署
+- **Docker** - 容器化 ⭐
+- **Docker Compose** - 多容器编排 ⭐
+- **Nginx** - 反向代理（可选）
+
+### 命令行工具
 - **Colorama** - 彩色终端输出
 - **Tabulate** - 表格格式化
-- **PyMySQL** - MySQL 驱动（可选）
-- **psycopg2** - PostgreSQL 驱动（可选）
 
 ## ⚙️ 配置选项
 
@@ -559,7 +751,19 @@ pip install sqlalchemy
 
 ## 📝 更新日志
 
-### v2.1.0 (2026-04-23) ⭐ 新版本
+### v3.0.0 (2026-04-24) ⭐ 最新版本
+- ✨ 添加 FastAPI Web 应用
+- ✨ 实现 RESTful API 接口
+- ✨ 添加动态前端界面
+- ✨ 支持在线图片上传
+- ✨ 实现实时搜索和筛选
+- ✨ 添加统计信息仪表板
+- 🐳 Docker 容器化部署
+- 📚 自动生成 API 文档
+- 🔧 从 SQLite 迁移到 MySQL
+- 📊 完整的集成测试
+
+### v2.1.0 (2026-04-23)
 - ✨ 整合 Gallery-Viewer-HTML 核心功能到 html_generator.py
 - ✨ 添加 IndexedDB 缩略图缓存（自动生成和管理）
 - ✨ 添加增强图片模态框（缩放、拖拽、键盘导航）

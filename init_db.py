@@ -1,60 +1,54 @@
 """
 数据库初始化脚本
 
-用于初始化 SQLite 或 MySQL 数据库表结构。
-根据 .env 文件中的配置自动选择数据库类型。
+创建数据库表结构并测试连接
 """
 
-from album_manager_sqlalchemy import AlbumManager
-from dotenv import load_dotenv
+import sys
 import os
+from sqlalchemy import text
+
+# 添加项目根目录到 Python 路径
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from app.database import engine, SessionLocal, init_db
+from app.models import Base
+
 
 def main():
-    # 加载环境变量
-    load_dotenv()
-    
-    # 获取数据库类型
-    db_type = os.getenv('DB_TYPE', 'sqlite')
-    database_url = os.getenv('DATABASE_URL')
-    
-    print(f"📊 正在初始化 {db_type.upper()} 数据库...")
-    
+    """主函数"""
+    print("=" * 50)
+    print("数据库初始化脚本")
+    print("=" * 50)
+
+    # 测试数据库连接
+    print("\n1. 测试数据库连接...")
     try:
-        # 创建数据库管理器并初始化
-        manager = AlbumManager.from_env()
-        manager.initialize_database()
-        
-        # 使用上下文管理器获取统计信息
-        with AlbumManager.from_env() as manager_ctx:
-            stats = manager_ctx.get_statistics()
-            
-            print("\n✅ 数据库初始化成功！")
-            print(f"\n📈 数据库统计:")
-            print(f"  - 数据库类型: {db_type.upper()}")
-            print(f"  - 相册数量: {stats['total_albums']}")
-            print(f"  - 图片数量: {stats['total_images']}")
-            
-            if db_type == 'sqlite':
-                db_path = os.getenv('DB_PATH', 'imgbb_albums.db')
-                print(f"  - 数据库文件: {db_path}")
-                print(f"  - 文件大小: {stats['db_file_size'] / 1024:.2f} KB")
-            else:
-                db_host = os.getenv('DB_HOST', 'localhost')
-                db_port = os.getenv('DB_PORT', '3306' if db_type == 'mysql' else '5432')
-                db_name = os.getenv('DB_NAME', 'imgbb_albums')
-                print(f"  - 数据库主机: {db_host}:{db_port}")
-                print(f"  - 数据库名称: {db_name}")
-            
+        with SessionLocal() as session:
+            session.execute(text("SELECT 1"))
+        print("✓ 数据库连接成功")
     except Exception as e:
-        print(f"\n❌ 数据库初始化失败: {e}")
-        print("\n请检查:")
-        print("  1. .env 文件配置是否正确")
-        print("  2. MySQL 服务是否运行（如果使用 MySQL）")
-        print("  3. 数据库用户权限是否正确")
-        print("  4. 数据库是否已创建")
-        return 1
-    
-    return 0
+        print(f"✗ 数据库连接失败: {e}")
+        return
+
+    # 创建表结构
+    print("\n2. 创建数据库表...")
+    try:
+        init_db()
+        print("✓ 数据库表创建成功")
+    except Exception as e:
+        print(f"✗ 数据库表创建失败: {e}")
+        return
+
+    # 显示表信息
+    print("\n3. 数据库表信息:")
+    for table_name in Base.metadata.tables.keys():
+        print(f"  - {table_name}")
+
+    print("\n" + "=" * 50)
+    print("数据库初始化完成！")
+    print("=" * 50)
+
 
 if __name__ == "__main__":
-    exit(main())
+    main()
